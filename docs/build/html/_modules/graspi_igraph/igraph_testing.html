@@ -80,6 +80,7 @@
 <span class="kn">import</span> <span class="nn">matplotlib.pyplot</span> <span class="k">as</span> <span class="nn">plt</span>
 <span class="kn">from</span> <span class="nn">mpl_toolkits.mplot3d</span> <span class="kn">import</span> <span class="n">Axes3D</span>
 <span class="kn">import</span> <span class="nn">numpy</span> <span class="k">as</span> <span class="nn">np</span>
+<span class="kn">import</span> <span class="nn">os</span>
 
 <span class="sd">&#39;&#39;&#39;---------Function to create edges for graph in specified format --------&#39;&#39;&#39;</span>
 
@@ -118,11 +119,33 @@
 
 
 
+<div class="viewcode-block" id="adjList">
+<a class="viewcode-back" href="../../api/graspi_igraph.igraph_testing.html#graspi_igraph.igraph_testing.adjList">[docs]</a>
+<span class="k">def</span> <span class="nf">adjList</span><span class="p">(</span><span class="n">fileName</span><span class="p">):</span>
+    <span class="n">adjacency_list</span> <span class="o">=</span> <span class="p">{}</span>
+    <span class="n">dimX</span> <span class="o">=</span> <span class="n">dimY</span> <span class="o">=</span> <span class="mi">0</span>
+    <span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="n">fileName</span><span class="p">,</span> <span class="s2">&quot;r&quot;</span><span class="p">)</span> <span class="k">as</span> <span class="n">file</span><span class="p">:</span>
+        <span class="n">header</span> <span class="o">=</span> <span class="n">file</span><span class="o">.</span><span class="n">readline</span><span class="p">()</span><span class="o">.</span><span class="n">split</span><span class="p">(</span><span class="s1">&#39; &#39;</span><span class="p">)</span>
+        <span class="n">dimX</span><span class="p">,</span> <span class="n">dimY</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="n">header</span><span class="p">[</span><span class="mi">0</span><span class="p">]),</span> <span class="nb">int</span><span class="p">(</span><span class="n">header</span><span class="p">[</span><span class="mi">1</span><span class="p">])</span>
+        <span class="n">offsets</span> <span class="o">=</span> <span class="p">[(</span><span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="o">-</span><span class="mi">1</span><span class="p">),</span> <span class="p">(</span><span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">),</span> <span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="o">-</span><span class="mi">1</span><span class="p">),</span> <span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="o">-</span><span class="mi">1</span><span class="p">)]</span>
+        <span class="k">for</span> <span class="n">y</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">dimY</span><span class="p">):</span>
+            <span class="k">for</span> <span class="n">x</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">dimX</span><span class="p">):</span>
+                <span class="n">current_vertex</span> <span class="o">=</span> <span class="n">y</span> <span class="o">*</span> <span class="n">dimX</span> <span class="o">+</span> <span class="n">x</span>
+                <span class="n">neighbors</span> <span class="o">=</span> <span class="p">[]</span>
+                <span class="k">for</span> <span class="n">dx</span><span class="p">,</span> <span class="n">dy</span> <span class="ow">in</span> <span class="n">offsets</span><span class="p">:</span>
+                    <span class="n">nx</span><span class="p">,</span> <span class="n">ny</span> <span class="o">=</span> <span class="n">x</span> <span class="o">+</span> <span class="n">dx</span><span class="p">,</span> <span class="n">y</span> <span class="o">+</span> <span class="n">dy</span>
+                    <span class="k">if</span> <span class="mi">0</span> <span class="o">&lt;=</span> <span class="n">nx</span> <span class="o">&lt;</span> <span class="n">dimX</span> <span class="ow">and</span> <span class="mi">0</span> <span class="o">&lt;=</span> <span class="n">ny</span> <span class="o">&lt;</span> <span class="n">dimY</span><span class="p">:</span>
+                        <span class="n">neighbor_vertex</span> <span class="o">=</span> <span class="n">ny</span> <span class="o">*</span> <span class="n">dimX</span> <span class="o">+</span> <span class="n">nx</span>
+                        <span class="n">neighbors</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">neighbor_vertex</span><span class="p">)</span>
+                <span class="n">adjacency_list</span><span class="p">[</span><span class="n">current_vertex</span><span class="p">]</span> <span class="o">=</span> <span class="n">neighbors</span>
+    <span class="n">adjacency_list</span><span class="p">[</span><span class="n">dimY</span> <span class="o">*</span> <span class="n">dimX</span><span class="p">]</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="nb">range</span><span class="p">(</span><span class="n">dimX</span><span class="p">))</span>
+    <span class="n">adjacency_list</span><span class="p">[</span><span class="n">dimY</span> <span class="o">*</span> <span class="n">dimX</span> <span class="o">+</span> <span class="mi">1</span><span class="p">]</span> <span class="o">=</span> <span class="p">[</span><span class="n">i</span> <span class="o">+</span> <span class="n">dimX</span> <span class="o">*</span> <span class="p">(</span><span class="n">dimY</span> <span class="o">-</span> <span class="mi">1</span><span class="p">)</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">dimX</span><span class="p">)]</span>
+    <span class="k">return</span> <span class="n">adjacency_list</span></div>
+
+
+
 <span class="sd">&#39;&#39;&#39;------- Labeling the color of the vertices -------&#39;&#39;&#39;</span>
 
-
-<div class="viewcode-block" id="vertexColors">
-<a class="viewcode-back" href="../../api/graspi_igraph.igraph_testing.html#graspi_igraph.igraph_testing.vertexColors">[docs]</a>
 <span class="k">def</span> <span class="nf">vertexColors</span><span class="p">(</span><span class="n">fileName</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">&quot;&quot;&quot;</span>
 <span class="sd">    Labels the colors of vertices based on a given file.</span>
@@ -149,6 +172,22 @@
             <span class="k">elif</span> <span class="n">char</span> <span class="o">==</span> <span class="s1">&#39;20&#39;</span><span class="p">:</span>
                 <span class="n">labels</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="s1">&#39;red&#39;</span><span class="p">)</span>
 
+    <span class="k">return</span> <span class="n">labels</span>
+
+
+<div class="viewcode-block" id="vertexColors">
+<a class="viewcode-back" href="../../api/graspi_igraph.igraph_testing.html#graspi_igraph.igraph_testing.vertexColors">[docs]</a>
+<span class="k">def</span> <span class="nf">vertexColors</span><span class="p">(</span><span class="n">fileName</span><span class="p">):</span>
+    <span class="n">labels</span> <span class="o">=</span> <span class="p">[]</span>
+    <span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="n">fileName</span><span class="p">,</span> <span class="s1">&#39;r&#39;</span><span class="p">)</span> <span class="k">as</span> <span class="n">file</span><span class="p">:</span>
+        <span class="n">lines</span> <span class="o">=</span> <span class="n">file</span><span class="o">.</span><span class="n">readlines</span><span class="p">()</span>
+        <span class="k">for</span> <span class="n">line</span> <span class="ow">in</span> <span class="n">lines</span><span class="p">[</span><span class="mi">1</span><span class="p">:]:</span>
+            <span class="k">for</span> <span class="n">char</span> <span class="ow">in</span> <span class="n">line</span><span class="p">:</span>
+                <span class="k">if</span> <span class="n">char</span> <span class="o">==</span> <span class="s1">&#39;1&#39;</span><span class="p">:</span>
+                    <span class="n">labels</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="s1">&#39;white&#39;</span><span class="p">)</span>
+                <span class="k">elif</span> <span class="n">char</span> <span class="o">==</span> <span class="s1">&#39;0&#39;</span><span class="p">:</span>
+                    <span class="n">labels</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="s1">&#39;black&#39;</span><span class="p">)</span>
+
     <span class="k">return</span> <span class="n">labels</span></div>
 
 
@@ -156,9 +195,10 @@
 <span class="sd">&#39;&#39;&#39;********* Constructing the Graph **********&#39;&#39;&#39;</span>
 
 
-<div class="viewcode-block" id="generateGraph">
-<a class="viewcode-back" href="../../api/graspi_igraph.igraph_testing.html#graspi_igraph.igraph_testing.generateGraph">[docs]</a>
-<span class="k">def</span> <span class="nf">generateGraph</span><span class="p">(</span><span class="n">file</span><span class="p">):</span>
+<div class="viewcode-block" id="generateGraphGraphe">
+<a class="viewcode-back" href="../../api/graspi_igraph.igraph_testing.html#graspi_igraph.igraph_testing.generateGraphGraphe">[docs]</a>
+<span class="k">def</span> <span class="nf">generateGraphGraphe</span><span class="p">(</span><span class="n">file</span><span class="p">):</span>
+
 <span class="w">    </span><span class="sd">&quot;&quot;&quot;</span>
 <span class="sd">    Constructs a graph from an adjacency list and assigns vertex colors.</span>
 
@@ -204,6 +244,58 @@
 
     <span class="k">return</span> <span class="n">g</span></div>
 
+
+
+<div class="viewcode-block" id="generateGraphAdj">
+<a class="viewcode-back" href="../../api/graspi_igraph.igraph_testing.html#graspi_igraph.igraph_testing.generateGraphAdj">[docs]</a>
+<span class="k">def</span> <span class="nf">generateGraphAdj</span><span class="p">(</span><span class="n">file</span><span class="p">):</span>
+    <span class="n">adjacency_list</span> <span class="o">=</span> <span class="n">adjList</span><span class="p">(</span><span class="n">file</span><span class="p">)</span>
+    <span class="n">labels</span> <span class="o">=</span> <span class="n">vertexColors</span><span class="p">(</span><span class="n">file</span><span class="p">)</span>
+
+    <span class="n">f</span> <span class="o">=</span> <span class="nb">open</span><span class="p">(</span><span class="n">file</span><span class="p">,</span> <span class="s1">&#39;r&#39;</span><span class="p">)</span>
+    <span class="n">line</span> <span class="o">=</span> <span class="n">f</span><span class="o">.</span><span class="n">readline</span><span class="p">()</span>
+    <span class="n">line</span> <span class="o">=</span> <span class="n">line</span><span class="o">.</span><span class="n">split</span><span class="p">()</span>
+
+    <span class="n">g</span> <span class="o">=</span> <span class="n">ig</span><span class="o">.</span><span class="n">Graph</span><span class="o">.</span><span class="n">ListDict</span><span class="p">(</span><span class="n">edges</span><span class="o">=</span><span class="n">adjacency_list</span><span class="p">,</span> <span class="n">directed</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+    <span class="n">g</span><span class="o">.</span><span class="n">vs</span><span class="p">[</span><span class="s2">&quot;color&quot;</span><span class="p">]</span> <span class="o">=</span> <span class="n">labels</span>
+    <span class="n">g</span><span class="o">.</span><span class="n">vs</span><span class="p">[</span><span class="nb">int</span><span class="p">(</span><span class="n">line</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span> <span class="o">*</span> <span class="nb">int</span><span class="p">(</span><span class="n">line</span><span class="p">[</span><span class="mi">1</span><span class="p">])][</span><span class="s1">&#39;color&#39;</span><span class="p">]</span> <span class="o">=</span> <span class="s1">&#39;blue&#39;</span>
+    <span class="n">g</span><span class="o">.</span><span class="n">vs</span><span class="p">[</span><span class="nb">int</span><span class="p">(</span><span class="n">line</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span> <span class="o">*</span> <span class="nb">int</span><span class="p">(</span><span class="n">line</span><span class="p">[</span><span class="mi">1</span><span class="p">])</span> <span class="o">+</span> <span class="mi">1</span><span class="p">][</span><span class="s1">&#39;color&#39;</span><span class="p">]</span> <span class="o">=</span> <span class="s1">&#39;red&#39;</span>
+
+    <span class="n">g</span><span class="o">.</span><span class="n">add_vertices</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span>
+    <span class="n">g</span><span class="o">.</span><span class="n">vs</span><span class="p">[</span><span class="nb">int</span><span class="p">(</span><span class="n">line</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span> <span class="o">*</span> <span class="nb">int</span><span class="p">(</span><span class="n">line</span><span class="p">[</span><span class="mi">1</span><span class="p">])</span> <span class="o">+</span> <span class="mi">2</span><span class="p">][</span><span class="s1">&#39;color&#39;</span><span class="p">]</span> <span class="o">=</span> <span class="s1">&#39;green&#39;</span>
+    <span class="n">green_vertex</span> <span class="o">=</span> <span class="n">g</span><span class="o">.</span><span class="n">vs</span><span class="p">[</span><span class="n">g</span><span class="o">.</span><span class="n">vcount</span><span class="p">()</span> <span class="o">-</span> <span class="mi">1</span><span class="p">]</span>
+    <span class="n">exists</span> <span class="o">=</span> <span class="p">[]</span>
+
+    <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">g</span><span class="o">.</span><span class="n">ecount</span><span class="p">()):</span>
+        <span class="n">current_edge</span> <span class="o">=</span> <span class="n">g</span><span class="o">.</span><span class="n">es</span><span class="p">[</span><span class="n">i</span><span class="p">]</span>
+        <span class="n">source_vertex</span> <span class="o">=</span> <span class="n">current_edge</span><span class="o">.</span><span class="n">source</span>
+        <span class="n">target_vertex</span> <span class="o">=</span> <span class="n">current_edge</span><span class="o">.</span><span class="n">target</span>
+        <span class="k">if</span> <span class="p">(</span><span class="n">g</span><span class="o">.</span><span class="n">vs</span><span class="p">[</span><span class="n">source_vertex</span><span class="p">][</span><span class="s1">&#39;color&#39;</span><span class="p">]</span> <span class="o">==</span> <span class="s1">&#39;black&#39;</span> <span class="ow">and</span> <span class="n">g</span><span class="o">.</span><span class="n">vs</span><span class="p">[</span><span class="n">target_vertex</span><span class="p">][</span><span class="s1">&#39;color&#39;</span><span class="p">]</span> <span class="o">==</span> <span class="s1">&#39;white&#39;</span><span class="p">):</span>
+<span class="w">            </span><span class="sd">&#39;&#39;&#39;connect both source and target to green meta vertex&#39;&#39;&#39;</span>
+            <span class="k">if</span> <span class="n">exists</span><span class="o">.</span><span class="n">count</span><span class="p">([</span><span class="n">green_vertex</span><span class="p">,</span> <span class="n">source_vertex</span><span class="p">])</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>
+                <span class="n">g</span><span class="o">.</span><span class="n">add_edge</span><span class="p">(</span><span class="n">green_vertex</span><span class="p">,</span> <span class="n">source_vertex</span><span class="p">)</span>
+            <span class="k">if</span> <span class="n">exists</span><span class="o">.</span><span class="n">count</span><span class="p">([</span><span class="n">green_vertex</span><span class="p">,</span> <span class="n">target_vertex</span><span class="p">])</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>
+                <span class="n">g</span><span class="o">.</span><span class="n">add_edge</span><span class="p">(</span><span class="n">green_vertex</span><span class="p">,</span> <span class="n">target_vertex</span><span class="p">)</span>
+            <span class="n">exists</span><span class="o">.</span><span class="n">append</span><span class="p">([</span><span class="n">green_vertex</span><span class="p">,</span> <span class="n">source_vertex</span><span class="p">])</span>
+            <span class="n">exists</span><span class="o">.</span><span class="n">append</span><span class="p">([</span><span class="n">green_vertex</span><span class="p">,</span> <span class="n">target_vertex</span><span class="p">])</span>
+        <span class="k">if</span> <span class="p">(</span><span class="n">g</span><span class="o">.</span><span class="n">vs</span><span class="p">[</span><span class="n">source_vertex</span><span class="p">][</span><span class="s1">&#39;color&#39;</span><span class="p">]</span> <span class="o">==</span> <span class="s1">&#39;white&#39;</span> <span class="ow">and</span> <span class="n">g</span><span class="o">.</span><span class="n">vs</span><span class="p">[</span><span class="n">target_vertex</span><span class="p">][</span><span class="s1">&#39;color&#39;</span><span class="p">]</span> <span class="o">==</span> <span class="s1">&#39;black&#39;</span><span class="p">):</span>
+<span class="w">            </span><span class="sd">&#39;&#39;&#39;connect both source and target to green meta vertex&#39;&#39;&#39;</span>
+            <span class="k">if</span> <span class="n">exists</span><span class="o">.</span><span class="n">count</span><span class="p">([</span><span class="n">green_vertex</span><span class="p">,</span> <span class="n">source_vertex</span><span class="p">])</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>
+                <span class="n">g</span><span class="o">.</span><span class="n">add_edge</span><span class="p">(</span><span class="n">green_vertex</span><span class="p">,</span> <span class="n">source_vertex</span><span class="p">)</span>
+            <span class="k">if</span> <span class="n">exists</span><span class="o">.</span><span class="n">count</span><span class="p">([</span><span class="n">green_vertex</span><span class="p">,</span> <span class="n">target_vertex</span><span class="p">])</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>
+                <span class="n">g</span><span class="o">.</span><span class="n">add_edge</span><span class="p">(</span><span class="n">green_vertex</span><span class="p">,</span> <span class="n">target_vertex</span><span class="p">)</span>
+            <span class="n">exists</span><span class="o">.</span><span class="n">append</span><span class="p">([</span><span class="n">green_vertex</span><span class="p">,</span> <span class="n">source_vertex</span><span class="p">])</span>
+
+    <span class="k">return</span> <span class="n">g</span></div>
+
+
+<div class="viewcode-block" id="generateGraph">
+<a class="viewcode-back" href="../../api/graspi_igraph.igraph_testing.html#graspi_igraph.igraph_testing.generateGraph">[docs]</a>
+<span class="k">def</span> <span class="nf">generateGraph</span><span class="p">(</span><span class="n">file</span><span class="p">):</span>
+    <span class="k">if</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">splitext</span><span class="p">(</span><span class="n">file</span><span class="p">)[</span><span class="mi">1</span><span class="p">]</span> <span class="o">==</span> <span class="s2">&quot;.txt&quot;</span><span class="p">:</span>
+        <span class="k">return</span> <span class="n">generateGraphAdj</span><span class="p">(</span><span class="n">file</span><span class="p">)</span>
+    <span class="k">else</span><span class="p">:</span>
+        <span class="k">return</span> <span class="n">generateGraphGraphe</span><span class="p">(</span><span class="n">file</span><span class="p">)</span></div>
 
 
 <div class="viewcode-block" id="visual2D">
