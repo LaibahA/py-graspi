@@ -100,6 +100,9 @@ def generateGraphAdj(file):
     g.vs[g.vcount()-2]['color'] = 'blue'
     g.vs[g.vcount()-1]['color'] = 'red'
 
+    shortest_path_to_red = g.shortest_paths(source=graph_data.redVertex, weights=g.es['weight'])[0]
+    shortest_path_to_blue = g.shortest_paths(source=graph_data.blueVertex, weights=g.es['weight'])[0]
+
     # shortest_start = time.time()
 
     # shortest_end = time.time()     
@@ -161,13 +164,15 @@ def generateGraphAdj(file):
 
         #all edge traversal
         #Add black/white edges to green interface node.
-    for edge in g.es[edges_index_start:]:
+    for edge in g.es:
         edge_count += 1
         source_vertex = edge.source
         target_vertex = edge.target
 
+            
         source_vertex_color = g.vs[source_vertex]['color']
         target_vertex_color = g.vs[target_vertex]['color']
+            
 
         if(source_vertex_color == 'blue' or target_vertex_color == 'blue'):
             if(source_vertex_color == 'blue' and target_vertex_color == 'white') \
@@ -238,8 +243,13 @@ def generateGraphAdj(file):
     g.es[starting_index:]["label"] = green_edges_labels
     g.es[starting_index:]["weight"] = green_edges_weights    
 
-    black_interface_red = len(black)
-    white_interface_blue = len(white)
+    black_interface_red = len(black)    #correct
+    white_interface_blue = len(white)   #correct
+
+    # print("black if red : ", black_interface_red)
+    # print(black)
+    # print("white if blue : ", white_interface_blue)
+    # print(white)
 
     # Create graph_data_class object
     graph_data = GraphData.graph_data_class(graph=g, is_2D=is_2D)
@@ -258,10 +268,9 @@ def generateGraphAdj(file):
     graph_data.blueVertex = blueVertex
     graph_data.CT_n_D_adj_An = CT_n_D_adj_An
     graph_data.CT_n_A_adj_Ca = CT_n_A_adj_Ca
-
-
-    if redVertex is not None and blueVertex is not None:
-        graph_data.compute_shortest_paths(red_vertex=redVertex, blue_vertex=blueVertex)
+    graph_data.shortest_path_to_red = shortest_path_to_red
+    graph_data.shortest_path_to_blue = shortest_path_to_blue
+    
 
 
     loop_end = time.time()     
@@ -449,19 +458,13 @@ def adjList(fileName):
                             if DEBUG:
                                 third_order_pairs.append([min(current_vertex, neighbor_vertex), max(current_vertex, neighbor_vertex)])
                             edge_labels.append("t")
-                            if reshaped_data[current_vertex] + reshaped_data[neighbor_vertex] == 1:
-                                edge_weights.append(float(math.sqrt(3) * 0.5))
-                            else:
-                                edge_weights.append(float(math.sqrt(3)))
+                            edge_weights.append(float(math.sqrt(3)))
 
                         else:
                             if DEBUG:
                                 second_order_pairs.append([min(current_vertex, neighbor_vertex), max(current_vertex, neighbor_vertex)])
                             edge_labels.append("s")
-                            if reshaped_data[current_vertex] + reshaped_data[neighbor_vertex] == 1:
-                                edge_weights.append(float(math.sqrt(2) * 0.5))
-                            else:
-                                edge_weights.append(float(math.sqrt(2)))
+                            edge_weights.append(float(math.sqrt(2)))
 
                         neighbors.append(neighbor_vertex)
 
