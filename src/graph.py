@@ -88,6 +88,13 @@ def generateGraphAdj(file):
 
     # labels, totalWhite, totalBlack = vertexColors(file)
 
+    f = open(file, 'r')
+    line = f.readline()
+    line = line.split()
+    dimX = int(line[0])
+    dimY = int(line[1])
+
+
     g = graph_data.graph
     is_2D = graph_data.is_2D
     black_vertices = graph_data.black_vertices
@@ -118,6 +125,25 @@ def generateGraphAdj(file):
     fg_blue, fg_red = filterGraph_blue_red(g)
     redComponent = set(fg_red.subcomponent(graph_data.redVertex, mode="ALL"))
     blueComponent = set(fg_blue.subcomponent(graph_data.blueVertex, mode="ALL"))
+
+    if PERIODICITY:
+        for i in range(0, g.vcount() - 2, dimX):
+            # first add first neighbor wrap around
+            g.add_edge(g.vs[i], g.vs[i + (dimX - 1)])
+            g.es[g.ecount() - 1]['label'] = 'f'
+            g.es[g.ecount() - 1]['weight'] = 1
+
+            # add diagnol wrap arounds
+            if i - 1 >= 0:
+                g.add_edge(g.vs[i], g.vs[i - 1])
+                g.es[g.ecount() - 1]['label'] = 's'
+                g.es[g.ecount() - 1]['weight'] = math.sqrt(2)
+
+            if i + (dimX * 2 - 1) <= dimX * dimY:
+                g.add_edge(g.vs[i], g.vs[i + (dimX * 2 - 1)])
+                g.es[g.ecount() - 1]['label'] = 's'
+                g.es[g.ecount() - 1]['weight'] = math.sqrt(2)
+
 
     # print(redComponent)
     # print(blueComponent)
@@ -174,6 +200,7 @@ def generateGraphAdj(file):
         source_vertex_color = g.vs[source_vertex]['color']
         target_vertex_color = g.vs[target_vertex]['color']
 
+
         if(source_vertex_color == 'blue' or target_vertex_color == 'blue'):
             if(source_vertex_color == 'blue' and target_vertex_color == 'white') \
                 or (source_vertex_color == 'white' and target_vertex_color == 'blue'):
@@ -187,17 +214,17 @@ def generateGraphAdj(file):
         #Add black/white edges to green interface node.
         if (source_vertex_color == 'black' and target_vertex_color == 'white') \
             or (source_vertex_color == 'white' and target_vertex_color == 'black'):
-
-            if (source_vertex_color == 'black' and source_vertex in redComponent and edge['label'] == 'f'):
+ 
+            if (source_vertex_color == 'black' and source_vertex in redComponent):
                 black.add(source_vertex)
                 vertices.add(source_vertex)
-            if(target_vertex_color == 'black' and target_vertex in redComponent and edge['label'] == 'f'):
+            if(target_vertex_color == 'black' and target_vertex in redComponent ):
                 black.add(target_vertex)
                 vertices.add(target_vertex)
             
-            if (source_vertex_color == 'white' and source_vertex in blueComponent and edge['label'] == 'f'):
+            if (source_vertex_color == 'white' and source_vertex in blueComponent ):
                 white.add(source_vertex)
-            if (target_vertex_color == 'white' and target_vertex in blueComponent and edge['label'] == 'f'):
+            if (target_vertex_color == 'white' and target_vertex in blueComponent ):
                 white.add(target_vertex)
             
             if edge['label'] == 'f':
@@ -246,32 +273,18 @@ def generateGraphAdj(file):
     black_interface_red = len(black)    #correct
     white_interface_blue = len(white)   #correct
 
-    # print("black if red : ", black_interface_red)
-    # print(black)
-    # print("white if blue : ", white_interface_blue)
-    # print(white)
 
     # Create graph_data_class object
-    graph_data = GraphData.graph_data_class(graph=g, is_2D=is_2D)
+    # graph_data = GraphData.graph_data_class(graph=g, is_2D=is_2D)
 
     # Store vertex attributes
-    graph_data.graph = g
-    graph_data.is_2D = is_2D
-    graph_data.black_vertices = black_vertices
-    graph_data.white_vertices = white_vertices
     graph_data.black_green = black_green
     graph_data.black_interface_red = black_interface_red
     graph_data.white_interface_blue = white_interface_blue
-    graph_data.dim = dim
     graph_data.interface_edge_comp_paths = interface_edge_comp_paths
-    graph_data.redVertex = redVertex
-    graph_data.blueVertex = blueVertex
     graph_data.CT_n_D_adj_An = CT_n_D_adj_An
     graph_data.CT_n_A_adj_Ca = CT_n_A_adj_Ca
-    graph_data.shortest_path_to_red = shortest_path_to_red
-    graph_data.shortest_path_to_blue = shortest_path_to_blue
     
-
 
     loop_end = time.time()     
     loop_time = loop_end - loop_start
@@ -470,39 +483,6 @@ def adjList(fileName):
 
                 adjacency_list[current_vertex] = neighbors
 
-                #  PERIODIC WRAP-AROUND edges
-                if PERIODICITY:
-                    # --- X axis wrap-around (row-wise) ---
-                    if x == 0:
-                        right = current_vertex + (dimX - 1)
-                        if DEBUG:
-                            first_order_pairs.append([min(current_vertex, right), max(current_vertex, right)])
-                        edge_labels.append("f")
-                        edge_weights.append(1)
-
-                        if reshaped_data[current_vertex] + reshaped_data[right] == 1:
-                            if DEBUG2:
-                                print("X-periodicity detected:", current_vertex, right)
-                            store_interface_edges(edges_with_greenVertex, current_vertex, reshaped_data[current_vertex], 1, 1)
-                            store_interface_edges(edges_with_greenVertex, right, reshaped_data[right], 1, 1)
-
-                        neighbors.append(right)
-
-                    # --- Y axis wrap-around (col-wise) ---
-                    if not is_2d and y == 0:
-                        bottom = current_vertex + dimX * (dimY - 1)
-                        if DEBUG:
-                            first_order_pairs.append([min(current_vertex, bottom), max(current_vertex, bottom)])
-                        edge_labels.append("f")
-                        edge_weights.append(1)
-
-                        if reshaped_data[current_vertex] + reshaped_data[bottom] == 1:
-                            if DEBUG2:
-                                print("Y-periodicity detected:", current_vertex, bottom)
-                            store_interface_edges(edges_with_greenVertex, current_vertex, reshaped_data[current_vertex], 1, 1)
-                            store_interface_edges(edges_with_greenVertex, bottom, reshaped_data[bottom], 1, 1)
-
-                        neighbors.append(bottom)
 
     if not is_2d:   
         # add edges to Blue Node for 3D
