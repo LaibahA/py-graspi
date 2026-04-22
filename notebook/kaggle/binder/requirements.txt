@@ -1,1 +1,3 @@
-py_graspi==0.1.1.7
+version https://git-lfs.github.com/spec/v1
+oid sha256:71a01e106f0967602bd2e561d84e193d00228be612bbea2837267d90ded5c50c
+size 18
