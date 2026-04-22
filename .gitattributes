@@ -1,3 +1,4 @@
 py_graspi/data/*.txt filter=lfs diff=lfs merge=lfs -text
 notebook/**/*.txt filter=lfs diff=lfs merge=lfs -text
+py_graspi/data/**/*.txt filter=lfs diff=lfs merge=lfs -text
 notebook/3d_2d_tests/*.txt filter=lfs diff=lfs merge=lfs -text
